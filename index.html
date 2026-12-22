@@ -10,6 +10,14 @@
     />
     <title>ENDURANCE/24 — Le Mans 2026 race analysis</title>
     <link rel="icon" href="/mark.svg" />
+    <link
+      rel="preload"
+      as="image"
+      href="/images/hero-15.webp"
+      fetchpriority="high"
+    />
+    <link rel="preload" href="/results.json" as="fetch" crossorigin />
+    <link rel="preload" href="/photos.json" as="fetch" crossorigin />
     <link rel="stylesheet" href="/style.css" />
     <script type="module" src="/main.js"></script>
   </head>
@@ -108,7 +116,10 @@
           <div class="line">
             <div>
               <h2>Race results</h2>
-              <p>Browse all 62 entries by class, team or car number.</p>
+              <p>
+                Class position and gap refer to each class. Overall covers all
+                62 cars.
+              </p>
             </div>
             <div class="search">
               <select id="scope" aria-label="Results class">
@@ -118,23 +129,23 @@
                 id="query"
                 type="search"
                 aria-label="Search team, model, class or car number"
-                placeholder="Search team, car, class or number…"
+                placeholder="Search race entries…"
               />
             </div>
           </div>
           <table>
             <caption class="sr">
-              Race results. Positions and gaps refer to the class. RET means
-              retired. Sort using column headings.
+              Race results. RET means retired. Sort using column headings.
             </caption>
             <thead>
               <tr>
-                <th><button data-sort="rank">Pos</button></th>
+                <th><button data-sort="rank">Class position</button></th>
                 <th>Car no.</th>
                 <th>Team</th>
                 <th><button data-sort="laps">Laps</button></th>
-                <th>Gap</th>
+                <th>Class gap</th>
                 <th><button data-sort="seconds">Best lap</button></th>
+                <th><button data-sort="overall">Overall</button></th>
                 <th><span class="sr">Details</span></th>
               </tr>
             </thead>
@@ -162,8 +173,8 @@
         >
       </p>
       <p>
-        Positions and gaps are within class. RET = retired. Gold marks the class
-        winner or the quickest lap in the time plot.
+        RET = retired, without a finish position. Gold marks the class winner or
+        the quickest lap in the time plot.
       </p>
       <p>
         Photography ·

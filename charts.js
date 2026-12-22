@@ -19,7 +19,7 @@ const values = {
     } = chart;
     ctx.save();
     ctx.fillStyle = "#f5f4f0";
-    ctx.font = '11px "Inter Variable", sans-serif';
+    ctx.font = '600 12px "Inter Variable", sans-serif';
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
     chart.data.datasets[0].data.forEach((d, i) => {
@@ -33,25 +33,45 @@ const values = {
   },
 };
 
+// Keep team names intact. Spread long labels over two lines at word boundaries.
+function teamLabel(value) {
+  const name = this.getLabelForValue(value);
+  const { ctx, width } = this.chart;
+  ctx.save();
+  ctx.font = '12px "Inter Variable", sans-serif';
+  // Chart.js reserves up to half the inner canvas width for category ticks.
+  const padding = this.chart.options.layout.padding.right;
+  const available = Math.min(width * 0.415, (width - padding) / 2 - 12);
+  const lines = [""];
+  for (const word of name.split(" ")) {
+    const next = (lines.at(-1) + " " + word).trim();
+    if (ctx.measureText(next).width > available) lines.push(word);
+    else lines[lines.length - 1] = next;
+  }
+  ctx.restore();
+  return lines;
+}
+
 function draw(id, rows, category) {
   const canvas = document.getElementById(id),
     scatter = id === "scatter",
     bar = id === "laps";
-  const min = bar
-    ? 0
-    : Math.floor(Math.min(...rows.map((r) => r.seconds))) - Number(scatter);
+  const min = bar ? 0 : Math.floor(Math.min(...rows.map((r) => r.seconds)));
   const max = bar
-    ? Math.ceil(rows[0].laps / 10) * 10
+    ? Math.ceil(rows[0].laps / 50) * 50
     : Math.ceil(Math.max(...rows.map((r) => r.seconds)));
   const limits = time(min) + "–" + time(max);
+  const laps = rows.map((r) => r.laps);
+  const low = Math.max(0, Math.floor((Math.min(...laps) - 4) / 20) * 20);
+  const high = Math.ceil((Math.max(...laps) + 4) / 20) * 20;
   canvas.closest("article").querySelector("p").textContent =
     category +
     " · " +
     (bar
-      ? "Top 8 by laps · from zero"
+      ? "Top 8 · total laps from zero"
       : scatter
-        ? "One dot per car · faster to the left"
-        : "Top 8 · " + limits + " · faster to the left");
+        ? rows.length + " cars · " + low + "–" + high + " laps"
+        : "Top 8 · " + limits + " · left is faster");
   canvas.setAttribute(
     "aria-label",
     rows.map((r) => label(r) + ", " + r.laps + " laps, " + r.best).join(". "),
@@ -67,7 +87,7 @@ function draw(id, rows, category) {
   const axis = {
     border: { display: false },
     grid: { color: grid, drawTicks: false },
-    ticks: { color: muted, font: { size: 10 } },
+    ticks: { color: muted, font: { size: 11.5 } },
   };
   const chart = new Chart(canvas, {
     type: bar ? "bar" : "scatter",
@@ -77,11 +97,11 @@ function draw(id, rows, category) {
         {
           data,
           backgroundColor: mark,
-          barThickness: 11,
+          barThickness: 14,
           borderRadius: 3,
           borderSkipped: false,
           pointBorderWidth: 0,
-          pointRadius: scatter ? 4.4 : 4.6,
+          pointRadius: 5,
           pointHoverRadius: 6,
           pointHitRadius: 8,
           clip: false,
@@ -98,9 +118,9 @@ function draw(id, rows, category) {
         : { duration: 540, easing: "easeOutCubic" },
       layout: {
         padding: {
-          right: scatter ? 8 : bar ? 31 : 58,
-          top: 6,
-          bottom: scatter ? 0 : 10,
+          right: scatter ? 8 : bar ? 34 : 67,
+          top: 9,
+          bottom: 0,
         },
       },
       interaction: {
@@ -128,34 +148,37 @@ function draw(id, rows, category) {
           type: "linear",
           min,
           max,
-          display: scatter,
+          display: true,
           ticks: {
             ...axis.ticks,
-            stepSize: 1,
-            maxTicksLimit: 10,
+            stepSize: bar ? 100 : 1,
+            maxTicksLimit: 7,
             maxRotation: 0,
-            callback: time,
+            callback: (value) => {
+              if (!scatter && value !== min && value !== max) return null;
+              return bar ? value : time(value);
+            },
             padding: 7,
           },
           grid: { display: false },
           title: {
-            display: scatter,
-            text: "Fastest lap (m:ss) →",
+            display: true,
+            text: bar ? "Laps completed" : "Fastest lap (m:ss)",
             color: muted,
-            font: { size: 11 },
+            font: { size: 12 },
           },
         },
         y: scatter
           ? {
               ...axis,
-              min: 0,
-              max: Math.ceil(Math.max(...rows.map((d) => d.laps)) / 50) * 50,
-              ticks: { ...axis.ticks, padding: 6, stepSize: 100 },
+              min: low,
+              max: high,
+              ticks: { ...axis.ticks, padding: 6, stepSize: (high - low) / 4 },
               title: {
                 display: true,
                 text: "Laps",
                 color: muted,
-                font: { size: 11 },
+                font: { size: 12 },
               },
             }
           : {
@@ -168,23 +191,13 @@ function draw(id, rows, category) {
                 color: "#eeefed",
                 padding: 4,
                 crossAlign: "far",
-                font: { family: '"Inter Variable", sans-serif', size: 10.5 },
-                autoSkip: false,
-                callback(value) {
-                  const name = this.getLabelForValue(value);
-                  const width = this.chart.width * 0.405;
-                  let short = name;
-                  const ctx = this.chart.ctx;
-                  ctx.save();
-                  ctx.font = '10.5px "Inter Variable", sans-serif';
-                  while (
-                    short.length &&
-                    ctx.measureText(short + "…").width > width
-                  )
-                    short = short.slice(0, -1);
-                  ctx.restore();
-                  return short === name ? name : short + "…";
+                font: {
+                  family: '"Inter Variable", sans-serif',
+                  size: 12,
+                  lineHeight: 1.08,
                 },
+                autoSkip: false,
+                callback: teamLabel,
               },
             },
       },

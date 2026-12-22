@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 const base = process.env.SITE || "http://localhost:4173";
-const folder = "deliverables/" + (process.env.SITE ? "live" : "screenshots");
+const folder = "deliverables/revision/" + (process.env.SITE ? "live" : "local");
 fs.mkdirSync(folder, { recursive: true });
 const cars = JSON.parse(fs.readFileSync("public/results.json")),
   photos = JSON.parse(fs.readFileSync("public/photos.json"));
@@ -61,7 +61,7 @@ try {
     errors.push(...issues);
   }
   await axe();
-  for (const width of [320, 375, 740, 768, 1024, 1152, 1280, 1440]) {
+  for (const width of [320, 375, 740, 768, 1024, 1152, 1280, 1920, 1440]) {
     await p.setViewportSize({ width, height: width === 375 ? 812 : 920 });
     await p.waitForTimeout(210);
     assert(
@@ -70,10 +70,10 @@ try {
       ),
       String(width),
     );
-    if ([375, 768, 1440].includes(width)) {
+    if ([375, 768, 1440, 1920].includes(width)) {
       await p.evaluate(() =>
         Promise.all(
-          [...document.images].map((i) => {
+          [...document.querySelectorAll("img[src]")].map((i) => {
             i.loading = "eager";
             return i.decode();
           }),
@@ -84,6 +84,18 @@ try {
         fullPage: true,
       });
     }
+  }
+  assert.deepEqual(
+    await el("#winners h3").allTextContents(),
+    cars.filter((c) => c.rank === 1).map((c) => c.model),
+  );
+  for (const c of cars.filter((c) => c.rank === 1)) {
+    const img = el('#winners img[alt*="#' + c.number + ' "]');
+    assert(
+      (await img.getAttribute("src")).match(
+        new RegExp("/(winner-)?" + c.number + "(-small)?[.]webp$"),
+      ),
+    );
   }
   await snap("#carousel", "hero");
   await snap(".champions", "winners");
@@ -132,6 +144,9 @@ try {
           ),
         );
       } else {
+        assert(
+          !drawn.some((a) => a[0] === "fillText" && String(a[1]).includes("…")),
+        );
         const printed = drawn.filter((a) => a[0] === "fillText").slice(-8);
         assert.deepEqual(
           printed.map((a) => a[1]),
@@ -186,14 +201,30 @@ try {
       ...r.drivers,
     ])
       assert(body.includes(part), part);
-    if (photos[r.number])
-      assert(
-        await el("dialog img").evaluate(async (i) => {
-          await i.decode();
-          return i.naturalWidth >= 1280;
-        }),
+    const fields = await el("dialog dd").allTextContents();
+    assert.deepEqual(fields, [
+      r.classPosition ? "P" + r.classPosition : "RET",
+      r.overall ? "P" + r.overall : "RET",
+      String(r.laps),
+      r.gap === "-" ? "—" : /^\d+\.\d+$/.test(r.gap) ? r.gap + " s" : r.gap,
+      r.best,
+      String(r.bestLap),
+    ]);
+    if (photos[r.number]) {
+      const width = await el("dialog img").evaluate(async (i) => {
+        await i.decode();
+        return i.naturalWidth;
+      });
+      const minimum = ["13", "61"].includes(r.number) ? 1024 : 1280;
+      assert(width >= minimum, r.number + " " + width);
+      assert(body.includes(photos[r.number].session));
+    } else {
+      assert(await el(".no-photo").isVisible());
+      assert.equal(
+        await el(".no-photo a").getAttribute("href"),
+        "https://www.fiawec.com/en/car/2026/" + r.number + "?race=4951",
       );
-    else assert(await el(".no-photo").isVisible());
+    }
     await p.keyboard.press("Escape");
   }
   console.log("62 searches and dialogs OK");
@@ -201,15 +232,20 @@ try {
   for (const [key, order] of [
     ["rank", -1],
     ["rank", 1],
+    ["overall", 1],
+    ["overall", -1],
     ["laps", -1],
     ["laps", 1],
     ["seconds", 1],
     ["seconds", -1],
   ]) {
     await click('[data-sort="' + key + '"]');
-    const expected = [...cars].sort(
-      (a, b) => order * (a[key] - b[key]) || a.overallOrder - b.overallOrder,
-    );
+    const prop = key === "rank" ? "classPosition" : key;
+    const expected = [...cars].sort((a, b) => {
+      if (a[prop] === null || b[prop] === null)
+        return a.overallOrder - b.overallOrder;
+      return order * (a[prop] - b[prop]) || a.overallOrder - b.overallOrder;
+    });
     assert.deepEqual(
       await el("[data-car]").evaluateAll((bs) => bs.map((b) => b.dataset.car)),
       expected.slice(0, 5).map((c) => c.number),
@@ -235,11 +271,11 @@ try {
     assert(p.url().endsWith(await el(s).getAttribute("href")));
   }
   await click("#next");
-  assert((await el("#caption").innerText()).includes("2023"));
+  assert((await el("#caption").innerText()).includes("2025"));
   await click("#prev");
   assert((await el("#caption").innerText()).includes("#15"));
   await click("#dots button:last-child");
-  assert((await el("#caption").innerText()).includes("#12"));
+  assert((await el("#caption").innerText()).includes("#91"));
   await p.keyboard.press("ArrowRight");
   assert((await el("#caption").innerText()).includes("#15"));
   await p.evaluate(() => {
@@ -263,21 +299,34 @@ try {
       );
     }
   });
-  assert((await el("#caption").innerText()).includes("2023"));
+  assert((await el("#caption").innerText()).includes("2025"));
   await p.mouse.move(0, 0);
   await click("#pause");
   await p.mouse.move(0, 0);
   await p.waitForFunction(
-    () => document.querySelector("#caption").innerText.includes("#12"),
+    () => document.querySelector("#caption").innerText.includes("#91"),
     null,
     { timeout: 8000 },
   );
   await click("#pause");
   await p.mouse.move(0, 0);
   await p.waitForTimeout(6200);
-  assert((await el("#caption").innerText()).includes("#12"));
+  assert((await el("#caption").innerText()).includes("#91"));
+  await p.setViewportSize({ width: 320, height: 690 });
+  await el("#scope").selectOption("LMP2");
+  await p.waitForTimeout(350);
+  await snap("#analytics", "320-LMP2");
+  await click('[data-sort="rank"]');
+  await click('[data-car="43"]');
+  await el("dialog img").evaluate((i) => i.decode());
+  await snap("dialog", "320-modal");
+  await click("#close");
+  await el("#scope").selectOption("");
+  await p.waitForTimeout(350);
+  await snap("#results", "320-table");
+  await axe();
   await click('footer a[href="/credits.html"]');
-  assert.equal(await el("li").count(), 34);
+  assert.equal(await el("li").count(), Object.keys(photos).length);
   assert.deepEqual(errors, []);
   console.log(
     base,

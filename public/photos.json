@@ -319,24 +319,104 @@
     "license": "CC BY-SA 4.0",
     "terms": "https://creativecommons.org/licenses/by-sa/4.0"
   },
-  "archive": {
-    "file": "/images/archive.webp",
-    "title": "2023 24 Hours of Le Mans (53272044178).jpg",
-    "credit": "mickael LE ROUZIC",
-    "date": "2023-06-08",
-    "session": "Le Mans 2023 · Archive",
-    "source": "https://commons.wikimedia.org/wiki/File:2023_24_Hours_of_Le_Mans_(53272044178).jpg",
-    "license": "CC BY 2.0",
-    "terms": "https://creativecommons.org/licenses/by/2.0"
-  },
-  "night": {
-    "file": "/images/night.webp",
-    "title": "24 Heures du Mans 2026 Hypercar No. 12 Cadillac V-Series.R (night).jpg",
-    "credit": "T GOUREAU",
-    "date": "2026-06-14",
-    "session": "Le Mans 2026 · Race night",
-    "source": "https://commons.wikimedia.org/wiki/File:24_Heures_du_Mans_2026_Hypercar_No._12_Cadillac_V-Series.R_(night).jpg",
+  "hero-15": {
+    "file": "/images/hero-15.webp",
+    "title": "BMWWRTlemans2024.jpg",
+    "credit": "ACBE25",
+    "date": "2024-06-13",
+    "session": "Le Mans 2024 · Archive",
+    "source": "https://commons.wikimedia.org/wiki/File:BMWWRTlemans2024.jpg",
     "license": "CC BY-SA 4.0",
     "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "hero-51": {
+    "file": "/images/hero-51.webp",
+    "title": "24H Le Mans 2025 Nr. 51 (5).jpg",
+    "credit": "Lukas Raich",
+    "date": "2025-06-14",
+    "session": "Le Mans 2025 · Pit stop",
+    "source": "https://commons.wikimedia.org/wiki/File:24H_Le_Mans_2025_Nr._51_(5).jpg",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "hero-91": {
+    "file": "/images/hero-91.webp",
+    "title": "2026 6 Hours of Spa-Francorchamps Manthey DK Engineering Porsche 911 GT3 R LMGT3 No.91 (DSC06770).jpg",
+    "credit": "MarcelX42",
+    "date": "2026-05-08",
+    "session": "Spa 2026 · WEC archive",
+    "source": "https://commons.wikimedia.org/wiki/File:2026_6_Hours_of_Spa-Francorchamps_Manthey_DK_Engineering_Porsche_911_GT3_R_LMGT3_No.91_(DSC06770).jpg",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "10": {
+    "file": "/images/10.webp",
+    "title": "2026 6 Hours of Spa-Francorchamps Garage 59 McLaren 720S LMGT3 Evo No.10 (DSC08109).jpg",
+    "credit": "MarcelX42",
+    "date": "2026-05-08",
+    "session": "Spa 2026 · WEC practice",
+    "source": "https://commons.wikimedia.org/wiki/File:2026_6_Hours_of_Spa-Francorchamps_Garage_59_McLaren_720S_LMGT3_Evo_No.10_(DSC08109).jpg",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "23": {
+    "file": "/images/23.webp",
+    "title": "2026 6 Hours of Spa-Francorchamps Heart of Racing Team Aston Martin Vantage AMR LMGT3 No.23 (DSC07203).jpg",
+    "credit": "MarcelX42",
+    "date": "2026-05-08",
+    "session": "Spa 2026 · WEC practice",
+    "source": "https://commons.wikimedia.org/wiki/File:2026_6_Hours_of_Spa-Francorchamps_Heart_of_Racing_Team_Aston_Martin_Vantage_AMR_LMGT3_No.23_(DSC07203).jpg",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "77": {
+    "file": "/images/77.webp",
+    "title": "2026 6 Hours of Spa-Francorchamps Proton Competition Ford Mustang LMGT3 No.77 (DSC09514).jpg",
+    "credit": "MarcelX42",
+    "date": "2026-05-09",
+    "session": "Spa 2026 · WEC race",
+    "source": "https://commons.wikimedia.org/wiki/File:2026_6_Hours_of_Spa-Francorchamps_Proton_Competition_Ford_Mustang_LMGT3_No.77_(DSC09514).jpg",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "88": {
+    "file": "/images/88.webp",
+    "title": "2026 6 Hours of Spa-Francorchamps Proton Competition Ford Mustang LMGT3 No.88 (DSC07431).jpg",
+    "credit": "MarcelX42",
+    "date": "2026-05-08",
+    "session": "Spa 2026 · WEC practice",
+    "source": "https://commons.wikimedia.org/wiki/File:2026_6_Hours_of_Spa-Francorchamps_Proton_Competition_Ford_Mustang_LMGT3_No.88_(DSC07431).jpg",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "13": {
+    "file": "/images/13.webp",
+    "title": "Corvette",
+    "credit": "cgt",
+    "date": "2026-06-07",
+    "session": "Le Mans 2026 · Test day",
+    "source": "https://www.flickr.com/photos/cgt/55374675485/",
+    "license": "CC BY-NC 4.0",
+    "terms": "https://creativecommons.org/licenses/by-nc/4.0/"
+  },
+  "61": {
+    "file": "/images/61.webp",
+    "title": "Mercedes AMG LMGT3",
+    "credit": "Didier Ferrand",
+    "date": "2026-06-11",
+    "session": "Le Mans 2026 · Race week",
+    "source": "https://www.flickr.com/photos/diferr/55383428696/",
+    "license": "Public Domain Mark 1.0",
+    "terms": "https://creativecommons.org/publicdomain/mark/1.0/"
+  },
+  "winner-33": {
+    "file": "/images/winner-33.webp",
+    "title": "Corvette Z06 GT3 R",
+    "credit": "Didier Ferrand",
+    "date": "2026-06-11",
+    "session": "Le Mans 2026 · Race week",
+    "source": "https://www.flickr.com/photos/diferr/55373231951/",
+    "license": "Public Domain Mark 1.0",
+    "terms": "https://creativecommons.org/publicdomain/mark/1.0/"
   }
 }

@@ -19,8 +19,14 @@
 }
 body {
   width: 92%;
-  max-width: 1500px;
+  max-width: 2000px;
   margin: 0 auto;
+}
+#load {
+  min-height: 100vh;
+}
+td .compact-rank {
+  display: none;
 }
 a {
   color: inherit;
@@ -83,7 +89,7 @@ h2 {
   line-height: 1.2;
 }
 h3 {
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1.25;
 }
 p,
@@ -93,7 +99,7 @@ footer,
   color: var(--muted);
 }
 p {
-  font-size: 13px;
+  font-size: 14px;
   margin-top: 6px;
 }
 header,
@@ -130,20 +136,20 @@ header {
   color: var(--gold);
 }
 .edition {
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.035em;
 }
 header nav {
   gap: 22px;
-  font-size: 13px;
-  margin-right: 6%;
+  font-size: 14px;
+  margin-right: 0;
 }
 .stage {
   position: relative;
   isolation: isolate;
   background: #05080a;
-  height: clamp(404px, 30.68vw, 500px);
+  height: clamp(404px, 30.68vw, 652px);
   touch-action: pan-y pinch-zoom;
 }
 #photos,
@@ -163,6 +169,12 @@ header nav {
   opacity: 0;
   transition: opacity 1s ease;
 }
+#photos img[data-car-number="15"] {
+  object-position: 64% 37%;
+}
+#photos img[data-car-number="51"] {
+  object-position: 50% 52%;
+}
 #photos img.current {
   opacity: 1;
 }
@@ -170,7 +182,13 @@ header nav {
   content: "";
   background:
     linear-gradient(90deg, #05080a, rgba(5, 8, 10, 0.45) 17%, transparent 42%),
-    linear-gradient(0deg, #03060899, transparent 30%);
+    linear-gradient(
+      0deg,
+      #030608a6,
+      transparent 35%,
+      transparent 65%,
+      #03060840
+    );
 }
 .copy {
   padding: 2.5% 2.8% 0;
@@ -182,7 +200,7 @@ header nav {
   font-weight: 700;
 }
 h1 {
-  font-size: clamp(50px, 4.62vw, 76px);
+  font-size: clamp(50px, 4.65vw, 94px);
   line-height: 1.075;
   font-weight: 800;
   letter-spacing: 0.043em;
@@ -240,7 +258,7 @@ h1 {
 }
 #pause {
   margin-right: auto;
-  font-size: 11px;
+  font-size: 12px;
 }
 #prev,
 #next {
@@ -251,7 +269,7 @@ h1 {
 #caption {
   background: #121516;
   padding: 7px 14px;
-  font-size: 11px;
+  font-size: 12px;
   min-height: 30px;
 }
 #caption > span {
@@ -259,7 +277,7 @@ h1 {
 }
 #caption a,
 small {
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--muted);
 }
 .champions,
@@ -276,11 +294,11 @@ small {
   margin-top: 12px;
 }
 #winners img {
-  width: 77%;
-  aspect-ratio: 1.5;
-  object-fit: contain;
+  width: 100%;
+  aspect-ratio: 1.92;
+  object-fit: cover;
   display: block;
-  margin: 0 auto 8px;
+  margin: 0 auto 12px;
 }
 #winners h3 {
   font-size: 18px;
@@ -299,7 +317,7 @@ footer a:hover,
 }
 #filters {
   gap: 8px;
-  margin-right: 3.5%;
+  margin-right: 0;
 }
 #filters button {
   background: #202326;
@@ -307,7 +325,7 @@ footer a:hover,
   border: 1px solid #414446;
   border-radius: 5px;
   min-width: 98px;
-  font-size: 13px;
+  font-size: 14px;
 }
 #filters [aria-pressed="true"] {
   background: var(--gold);
@@ -318,20 +336,20 @@ footer a:hover,
 }
 .charts article {
   background: var(--card);
-  padding: 13px 16px 10px;
+  padding: 18px 15px 13px;
   border: var(--border);
   border-radius: 8px;
 }
 .charts p {
-  font-size: 11px;
-  margin: 6px 0;
+  font-size: 12px;
+  margin: 6px 0 12px;
 }
 .plot {
-  height: 230px;
+  height: clamp(330px, 24vw, 400px);
   position: relative;
 }
 #insight {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 #results {
@@ -359,13 +377,13 @@ table {
   width: 100%;
   border-collapse: collapse;
   margin: 13px 0 6px;
-  font-size: 12.5px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 th {
   text-align: left;
   text-transform: uppercase;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   height: 40px;
 }
@@ -385,11 +403,11 @@ th[aria-sort="descending"] button:after {
   color: var(--gold);
 }
 th:nth-child(3) {
-  width: 35%;
+  width: 28%;
 }
 td {
   border-top: var(--border);
-  height: 34px;
+  height: 42px;
 }
 td:last-child {
   text-align: right;
@@ -419,7 +437,7 @@ td small {
 #pages button {
   color: #eee;
   min-width: 28px;
-  min-height: 34px;
+  min-height: 42px;
 }
 #pages button:hover,
 #pages [aria-current] {
@@ -430,7 +448,7 @@ footer {
   padding-bottom: 28px;
 }
 footer p {
-  font-size: 11px;
+  font-size: 12px;
   margin: 5px 0;
 }
 footer a,
@@ -459,7 +477,7 @@ body:has(dialog[open]) {
 }
 #detail img {
   width: 100%;
-  height: min(36vh, 41vw, 335px);
+  height: min(34vh, 46vw, 335px);
   object-fit: cover;
   display: block;
   background: #111416;
@@ -479,22 +497,22 @@ body:has(dialog[open]) {
 dl {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin: 20px 0;
+  gap: 9px;
+  margin: 15px 0;
 }
 dl > div,
 .no-photo {
   border-radius: 7px;
   background: #24282a;
-  padding: 12px 15px;
+  padding: 9px 13px;
 }
 dt {
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   color: var(--muted);
 }
 dd {
-  font-size: 25px;
+  font-size: 22px;
   font-weight: 700;
 }
 #detail small {
@@ -526,7 +544,7 @@ dd {
     margin-right: 0;
   }
   #winners img {
-    width: 94%;
+    width: 100%;
   }
 }
 @media (max-width: 880px) {
@@ -550,8 +568,14 @@ dd {
   .search {
     width: 52%;
   }
+  table {
+    font-size: 12px;
+  }
+  th {
+    font-size: 11px;
+  }
   th:nth-child(3) {
-    width: 26%;
+    width: 22%;
   }
   .copy p {
     max-width: 260px;
@@ -563,7 +587,7 @@ dd {
     min-width: 0;
   }
 }
-@media (max-width: 740px) {
+@media (max-width: 760px) {
   header {
     height: auto;
     flex-direction: column;
@@ -579,7 +603,7 @@ dd {
     font-size: 23px;
   }
   .stage {
-    height: 490px;
+    height: clamp(490px, 85vw, 585px);
   }
   #photos {
     inset: auto 0 0;
@@ -602,14 +626,14 @@ dd {
     max-width: none;
   }
   .copy p:first-of-type {
-    font-size: 17px;
+    font-size: 18px;
   }
   h1 {
     font-size: clamp(32px, 9.4vw, 45px);
     margin: 19px 0 9px;
   }
   .cta {
-    font-size: 13px;
+    font-size: 14px;
     padding: 11px 14px;
   }
   #caption {
@@ -634,6 +658,7 @@ dd {
   }
   #winners img {
     grid-row: 1/5;
+    aspect-ratio: 1.5;
     width: 100%;
     margin: 0;
   }
@@ -691,7 +716,7 @@ dd {
   }
   td:first-child,
   th:first-child {
-    width: 42px;
+    width: 64px;
   }
   th:nth-child(4) {
     width: 46px;
@@ -703,7 +728,7 @@ dd {
     content: attr(data-num);
     display: block;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
   }
   .link {
     font-size: 11px;
@@ -726,7 +751,7 @@ dd {
   }
   #detail p,
   #detail .drivers {
-    font-size: 13px;
+    font-size: 14px;
   }
   dl {
     gap: 7px;
@@ -740,6 +765,51 @@ dd {
   }
   dt {
     font-size: 10px;
+  }
+}
+@media (max-width: 560px) {
+  table {
+    table-layout: fixed;
+  }
+  th:nth-child(7),
+  td:nth-child(7) {
+    display: none;
+  }
+  td .compact-rank {
+    display: block;
+    font-size: 10px;
+  }
+  th button:after {
+    content: "";
+  }
+  th[aria-sort] button:after {
+    display: inline;
+  }
+  th:first-child button {
+    line-height: 1.35;
+  }
+  th:last-child {
+    width: 52px;
+  }
+  th:first-child {
+    width: 62px;
+  }
+  td:nth-child(3) {
+    overflow-wrap: anywhere;
+  }
+  th button {
+    height: auto;
+    min-height: 44px;
+    text-align: left;
+    padding-right: 3px;
+  }
+  .charts .plot {
+    height: 370px;
+  }
+  #caption {
+    min-height: 75px;
+    gap: 4px;
+    justify-content: center;
   }
 }
 @media (max-width: 390px) {
@@ -757,6 +827,18 @@ dd {
   }
   .link {
     font-size: 10px;
+  }
+  th:first-child {
+    width: 56px;
+  }
+  th:nth-child(4) {
+    width: 37px;
+  }
+  th:nth-child(6) {
+    width: 59px;
+  }
+  th:last-child {
+    width: 44px;
   }
   table {
     font-size: 11px;

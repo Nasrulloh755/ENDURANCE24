@@ -11,10 +11,13 @@ let cars,
 const credit = (key) =>
   '<a href="/credits.html#p' +
   key +
-  '">© ' +
+  '">' +
+  (photos[key].license.includes("Public Domain") ? "" : "© ") +
   photos[key].credit +
   " · " +
-  photos[key].license +
+  (photos[key].license === "Public Domain Mark 1.0"
+    ? "PDM 1.0"
+    : photos[key].license) +
   "</a>";
 const lookup = (n) => cars.find((c) => c.number === n);
 const gap = (r) =>
@@ -22,22 +25,21 @@ const gap = (r) =>
 
 function carousel() {
   const slides = [
-    ["15", "15"],
-    ["archive", "51"],
-    ["night", "12"],
+    ["hero-15", "15"],
+    ["hero-51", "51"],
+    ["hero-91", "91"],
   ];
   const area = $("#carousel"),
     motion = matchMedia("(prefers-reduced-motion: reduce)");
   let index = 0,
     paused = motion.matches,
-    hover = false,
     timer,
     start;
   const dots = [],
     images = [];
   function schedule() {
     clearTimeout(timer);
-    if (!paused && !hover && !document.hidden && !$("dialog").open)
+    if (!paused && !document.hidden && !$("dialog").open)
       timer = setTimeout(() => show(index + 1), 6000);
   }
   function show(i) {
@@ -45,6 +47,7 @@ function carousel() {
     const [key, n] = slides[index],
       car = lookup(n),
       p = photos[key];
+    if (!images[index].hasAttribute("src")) images[index].src = p.file;
     dots.forEach((el, j) => {
       el.setAttribute("aria-pressed", index === j);
       images[j].classList.toggle("current", index === j);
@@ -54,7 +57,6 @@ function carousel() {
       "<span>" +
       p.session +
       " / " +
-      (key === "archive" ? "" : car.team + " — ") +
       car.model +
       " #" +
       n +
@@ -67,46 +69,37 @@ function carousel() {
     );
     schedule();
   }
-  function manual(i) {
-    paused = true;
-    show(i);
-  }
   slides.forEach(([key, n], i) => {
     const image = new Image();
     image.alt = lookup(n).model + " #" + n + " · " + photos[key].session;
+    image.dataset.carNumber = n;
     image.fetchPriority = i ? "low" : "high";
-    image.src = photos[key].file;
+    const loadImage = () => {
+      if (!image.hasAttribute("src")) image.src = photos[key].file;
+    };
+    if (i === 0) loadImage();
+    else {
+      // Give the initial slide priority on constrained connections.
+      setTimeout(loadImage, i * 1500);
+    }
     $("#photos").append(image);
     images.push(image);
     const dot = document.createElement("button");
     dot.setAttribute("aria-label", "Show " + image.alt);
-    dot.onclick = () => manual(i);
+    dot.onclick = () => show(i);
     $("#dots").append(dot);
     dots.push(dot);
   });
-  $("#prev").onclick = () => manual(index - 1);
-  $("#next").onclick = () => manual(index + 1);
+  $("#prev").onclick = () => show(index - 1);
+  $("#next").onclick = () => show(index + 1);
   $("#pause").onclick = () => {
     paused = !paused;
-    hover = false;
     show(index);
-  };
-  area.onmouseenter = () => {
-    hover = true;
-    schedule();
-  };
-  area.onmouseleave = () => {
-    hover = false;
-    schedule();
-  };
-  area.onfocusin = (e) => {
-    if (e.target.matches(":focus-visible") && e.target !== $("#pause"))
-      manual(index);
   };
   area.onkeydown = (e) => {
     if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
       e.preventDefault();
-      manual(index + (e.key === "ArrowLeft" ? -1 : 1));
+      show(index + (e.key === "ArrowLeft" ? -1 : 1));
     }
   };
   area.ontouchstart = (e) => {
@@ -119,16 +112,19 @@ function carousel() {
       Math.abs(dx) > 45 &&
       Math.abs(dx) > Math.abs(e.changedTouches[0].clientY - start.clientY)
     )
-      manual(index + (dx > 0 ? -1 : 1));
+      show(index + (dx > 0 ? -1 : 1));
     else schedule();
   };
   area.ontouchcancel = schedule;
   motion.onchange = () => {
-    if (motion.matches) manual(index);
+    paused = motion.matches;
+    show(index);
   };
   document.addEventListener("visibilitychange", schedule);
   $("dialog").onclose = schedule;
   show(0);
+  // Start the first interval after the initial frame has been laid out.
+  requestAnimationFrame(schedule);
 }
 
 function details(n) {
@@ -138,17 +134,18 @@ function details(n) {
   $("#category").textContent = "Car details　 /　 " + c.class;
   const img = p
     ? '<img alt="' + c.model + " #" + n + '" src="' + p.file + '">'
-    : '<p class="no-photo">No verified, licensed 2026 photograph available for #' +
+    : '<p class="no-photo">No verified, licensed Le Mans photo available for #' +
       n +
-      ".</p>";
-  const position = c.overall
-    ? "P" + c.classPosition + " · P" + c.overall + " overall"
-    : "Retired";
+      '. <a href="https://www.fiawec.com/en/car/2026/' +
+      n +
+      '?race=4951">View the official entry ↗</a></p>';
   const stats = [
-    ["Class finish", position],
+    ["Class position", c.classPosition ? "P" + c.classPosition : "RET"],
+    ["Overall position", c.overall ? "P" + c.overall : "RET"],
     ["Total laps", c.laps],
-    ["Best lap", c.best],
     ["Gap to class winner", gap(c)],
+    ["Best lap", c.best],
+    ["Best lap number", c.bestLap],
   ];
   $("#detail").innerHTML =
     img +
@@ -168,10 +165,21 @@ function details(n) {
     stats
       .map(([k, v]) => "<div><dt>" + k + "</dt><dd>" + v + "</dd></div>")
       .join("") +
-    "</dl><small>Fastest on lap " +
-    c.bestLap +
-    ' · <a href="https://www.fiawec.com/en/race/summary/4951">FIA WEC results</a></small>' +
-    (p ? "<small>" + p.session + " · " + credit(n) + "</small>" : "");
+    '</dl><small><a href="https://www.fiawec.com/en/race/summary/4951">FIA WEC results</a></small>' +
+    (p ? "<small>Photo · " + p.session + " · " + credit(n) + "</small>" : "") +
+    '<small><a href="https://assets.lemans.org/explorer/pdf/courses/2026/24-heures-du-mans/spotter-le-mans-2026.pdf#page=' +
+    (c.class === "Hypercar"
+      ? +n >= 94
+        ? 2
+        : 1
+      : c.class === "LMP2"
+        ? +n >= 183
+          ? 3
+          : 2
+        : +n >= 74
+          ? 4
+          : 3) +
+    '">Le Mans 2026 livery guide (PDF) ↗</a></small>';
   dialog.showModal();
   dialog.scrollTop = 0;
 }
@@ -186,10 +194,16 @@ function results() {
       .toLowerCase()
       .includes(query);
   });
-  filtered.sort(
-    (a, b) =>
-      direction * (a[sort] - b[sort]) || a.overallOrder - b.overallOrder,
-  );
+  filtered.sort((a, b) => {
+    // Retirements have no finish position, even when sorting in reverse.
+    const field = sort === "rank" ? "classPosition" : sort;
+    const missing = Number(a[field] == null) - Number(b[field] == null);
+    return (
+      missing ||
+      direction * (a[field] - b[field]) ||
+      a.overallOrder - b.overallOrder
+    );
+  });
   const last = Math.ceil(filtered.length / 5),
     offset = (page - 1) * 5;
   $("#entries").innerHTML = filtered
@@ -198,7 +212,9 @@ function results() {
       (r) =>
         "<tr><td>" +
         (r.classPosition ?? "RET") +
-        "</td><td>#" +
+        '<small class="compact-rank">' +
+        (r.overall ? "P" + r.overall + " overall" : "") +
+        "</small></td><td>#" +
         r.number +
         '</td><td data-num="#' +
         r.number +
@@ -213,6 +229,8 @@ function results() {
         gap(r) +
         "</td><td>" +
         r.best +
+        "</td><td>" +
+        (r.overall ?? "—") +
         '</td><td><button class="link" data-car="' +
         r.number +
         '" aria-label="Details for car ' +
@@ -287,15 +305,20 @@ async function init() {
   if (cars.length !== 62) throw Error("Incomplete results");
   $("#winners").innerHTML = cars
     .filter((c) => c.rank === 1)
-    .map(
-      (c) =>
-        '<article><img loading="lazy" width="840" height="560" style="height:auto" src="/images/' +
-        c.number +
-        '-small.webp" alt="' +
+    .map((c) => {
+      const photoKey = c.number === "33" ? "winner-33" : c.number;
+      const file =
+        photoKey === c.number
+          ? "/images/" + c.number + "-small.webp"
+          : photos[photoKey].file;
+      return (
+        '<article><img loading="lazy" src="' +
+        file +
+        '" alt="' +
         c.model +
         " #" +
         c.number +
-        ' on test day"><strong class="gold">' +
+        ' at Le Mans 2026"><strong class="gold">' +
         c.class +
         "　/　#" +
         c.number +
@@ -306,9 +329,12 @@ async function init() {
         "　•　" +
         c.laps +
         " laps</p><small>" +
-        credit(c.number) +
-        " · Test day</small></article>",
-    )
+        credit(photoKey) +
+        " · " +
+        (photoKey === "winner-33" ? "Race week" : "Test day") +
+        "</small></article>"
+      );
+    })
     .join("");
   categories.forEach((cat) => {
     $("#scope").add(new Option(cat, cat));
