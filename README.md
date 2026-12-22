@@ -2,7 +2,7 @@
 
 Dashboard satu halaman untuk mengeksplorasi hasil 24 Hours of Le Mans, 13–14 Juni 2026. Satu baris mewakili satu mobil. Bandingkan jarak tempuh dan catatan putaran terbaik dari 18 Hypercar, 19 LMP2 dan 25 LMGT3.
 
-**Situs** — Menunggu verifikasi alamat produksi.
+**[Buka dashboard di Vercel](https://endurance24-eight.vercel.app)** · [Repositori GitHub](https://github.com/Nasrulloh755/ENDURANCE24)
 
 ## Cara membaca grafik
 
@@ -37,7 +37,13 @@ npm run build
 npm run preview
 ```
 
-Dengan preview aktif di port 4173 dan Chrome terpasang, jalankan `npm test` di terminal lain untuk Playwright dan axe-core. Variabel SITE dapat diarahkan ke alamat produksi. Screenshot disimpan lokal di deliverables. Untuk mengulang audit dari sumber resmi, gunakan Python 3 dengan beautifulsoup4 dan jalankan `python tools/audit.py` dari root. Skrip memakai salinan lokal di work bila tersedia. Vercel menggunakan preset Vite dan direktori dist.
+Dengan preview aktif di port 4173 dan Chrome terpasang, jalankan `npm test` di terminal lain untuk Playwright dan axe-core. Variabel SITE dapat diarahkan ke alamat produksi. Screenshot disimpan lokal di deliverables. Untuk mengulang audit dari sumber resmi, gunakan Python 3 dengan beautifulsoup4 dan jalankan `python tools/audit.py` dari root. Skrip memakai salinan lokal di work bila tersedia.
+
+## Publikasi dan pengujian
+
+Vercel membangun arsip [commit aplikasi](https://github.com/Nasrulloh755/ENDURANCE24/commit/f5b99111411c48e914106d239095d0b24cc9d37d) dengan npm ci dan Vite, lalu menyajikan dist. Deployment ini memakai commit tetap. Push baru memerlukan deployment ulang dengan commit baru atau integrasi Git yang dihubungkan secara terpisah.
+
+Pada 22 Desember 2026, build lokal dan produksi lolos pengujian Chrome menggunakan Playwright. Cakupannya meliputi 62 pencarian dan panel, tiga kelas, nilai grafik dan tooltip, pengurutan, 13 halaman, navigasi, carousel, serta lebar 320, 375, 740, 768, 1024, 1152, 1280 dan 1440 piksel. Tidak ada error konsol atau HTTP pada skenario akhir. Pemindaian axe pada halaman dan dialog desktop tidak melaporkan pelanggaran dalam aturan yang diuji. Pengujian belum mencakup pembaca layar, Safari, Firefox atau perangkat fisik.
 
 ## Anggota kelompok
 
