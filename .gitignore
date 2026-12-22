@@ -1,0 +1,10 @@
+node_modules/
+dist/
+reference/
+work/
+deliverables/
+.vercel/
+.env*
+*.log
+__pycache__/
+*.zip

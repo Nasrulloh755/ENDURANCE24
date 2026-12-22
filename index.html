@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0d0f10" />
+    <meta
+      name="description"
+      content="Explore all 62 entries, class winners and fastest laps of the 2026 24 Hours of Le Mans."
+    />
+    <title>ENDURANCE/24 — Le Mans 2026 race analysis</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/main.js"></script>
+  </head>
+  <body id="overview">
+    <a class="skip" href="#analytics">Skip to analytics</a>
+    <header>
+      <a class="brand" href="#overview">ENDURANCE<span>/24</span></a>
+      <span class="edition">Le Mans 2026 &nbsp;/&nbsp; Race analysis</span>
+      <nav aria-label="Main">
+        <a href="#overview">Overview</a><a href="#analytics">Analytics</a
+        ><a href="#results">Race Results</a>
+      </nav>
+    </header>
+    <main>
+      <p role="status" id="load">Loading race results…</p>
+      <noscript>Turn on JavaScript to explore the race.</noscript>
+      <div id="app" hidden>
+        <section
+          aria-label="Race photography"
+          aria-roledescription="carousel"
+          id="carousel"
+        >
+          <div class="stage">
+            <div id="photos"></div>
+            <div class="copy">
+              <strong class="gold">Circuit de la Sarthe</strong>
+              <h1>24 HOURS OF<br />LE MANS</h1>
+              <p>Day. Night. Endurance.</p>
+              <p>Explore the 2026 race through official data.</p>
+              <a class="cta" href="#analytics">Explore race data &nbsp; ↘</a>
+            </div>
+            <div class="controls">
+              <div id="dots"></div>
+              <button id="pause" aria-label="Pause slideshow">Ⅱ</button>
+              <button id="prev" aria-label="Previous photograph">‹</button>
+              <button id="next" aria-label="Next photograph">›</button>
+            </div>
+          </div>
+          <div id="caption"></div>
+        </section>
+        <section class="champions">
+          <h2>Class winners</h2>
+          <p>Three categories. Three champions.</p>
+          <div id="winners" class="grid"></div>
+        </section>
+        <section id="analytics">
+          <div class="line">
+            <div>
+              <h2>Race performance</h2>
+              <p>2026 official results　•　62 entrants　•　3 classes</p>
+            </div>
+            <div
+              id="filters"
+              role="group"
+              aria-label="Filter charts and results by class"
+            ></div>
+          </div>
+          <div class="grid charts">
+            <article>
+              <h3>Most laps completed</h3>
+              <p></p>
+              <div class="plot">
+                <canvas
+                  id="laps"
+                  role="img"
+                  aria-label="Eight longest distances in laps"
+                ></canvas>
+              </div>
+            </article>
+            <article>
+              <h3>Fastest single lap</h3>
+              <p></p>
+              <div class="plot">
+                <canvas
+                  id="fast"
+                  role="img"
+                  aria-label="Eight fastest lap times"
+                ></canvas>
+              </div>
+            </article>
+            <article>
+              <h3>Speed vs distance</h3>
+              <p></p>
+              <div class="plot">
+                <canvas
+                  id="scatter"
+                  role="img"
+                  aria-label="Best lap in seconds versus total laps for each car"
+                ></canvas>
+              </div>
+            </article>
+          </div>
+          <div id="insight" aria-live="polite"></div>
+        </section>
+        <section id="results">
+          <div class="line">
+            <div>
+              <h2>Race results</h2>
+              <p>Browse all 62 entries by class, team or car number.</p>
+            </div>
+            <div class="search">
+              <select id="scope" aria-label="Results class">
+                <option value="">All classes</option>
+              </select>
+              <input
+                id="query"
+                type="search"
+                aria-label="Search team, model, class or car number"
+                placeholder="Search team, car, class or number…"
+              />
+            </div>
+          </div>
+          <table>
+            <caption class="sr">
+              Race results. Positions and gaps refer to the class. RET means
+              retired. Sort using column headings.
+            </caption>
+            <thead>
+              <tr>
+                <th><button data-sort="rank">Pos</button></th>
+                <th>Car no.</th>
+                <th>Team</th>
+                <th><button data-sort="laps">Laps</button></th>
+                <th>Gap</th>
+                <th><button data-sort="seconds">Best lap</button></th>
+                <th><span class="sr">Details</span></th>
+              </tr>
+            </thead>
+            <tbody id="entries"></tbody>
+          </table>
+          <div id="empty" hidden>
+            No matching cars. <button id="clear">Clear filters</button>
+          </div>
+          <div class="line paging">
+            <span role="status" id="count"></span>
+            <nav id="pages" aria-label="Result pages"></nav>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <p>
+        Race data ·
+        <a href="https://www.fiawec.com/en/race/summary/4951">FIA WEC</a>　<a
+          href="https://www.fia.com/events/world-endurance-championship/season-2026/24-hours-le-mans/race-classification"
+          >FIA</a
+        >　<a
+          href="https://files.alkamelcloud.com/wec/results/15_2026/03_LE%20MANS/657_FIA%20WEC/202606131600_Race/24_Hour%2024/03_Classification_Race_Hour%2024.PDF"
+          >Al Kamel</a
+        >
+      </p>
+      <p>
+        Positions and gaps are within class. RET = retired. Gold marks the class
+        winner or the quickest lap in the time plot.
+      </p>
+      <p>
+        Photography ·
+        <a href="/credits.html">Sources, credits &amp; licences</a>
+      </p>
+    </footer>
+    <dialog aria-labelledby="carTitle">
+      <div class="line">
+        <strong id="category" class="gold"></strong
+        ><button id="close" aria-label="Close car details">×</button>
+      </div>
+      <div id="detail"></div>
+    </dialog>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "event": "24 Hours of Le Mans 2026",
+  "checked": "2026-12-22",
+  "sources": {
+    "wec": "https://www.fiawec.com/en/race/summary/4951",
+    "fia": "https://www.fia.com/events/world-endurance-championship/season-2026/24-hours-le-mans/race-classification",
+    "race.CSV": "https://files.alkamelcloud.com/wec/results/15_2026/03_LE%20MANS/657_FIA%20WEC/202606131600_Race/24_Hour%2024/03_Classification_Race_Hour%2024.CSV"
+  },
+  "fields": {
+    "wec": "Class row order, number (string), team, laps, gap and interval within class, fastest time, lap of fastest time. 62 matches with data/transcription.json.",
+    "fia": "Overall position for classified entries, status, laps, fastest lap and lap number cross-checked for the 35 rows shown in the overall table.",
+    "race.CSV": "Al Kamel Hour 24. Team capitalization, drivers, car, status, overall order. All 62 matched on number, team, category, laps, fastest lap and lap number.",
+    "derived": "seconds = minutes * 60 + seconds. Retired entries have no class or overall finish position. rank and overallOrder preserve source row order."
+  },
+  "media": "../public/photos.json"
+}
