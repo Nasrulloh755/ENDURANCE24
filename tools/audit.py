@@ -3,12 +3,13 @@ import csv
 import json
 from pathlib import Path
 from urllib.request import Request, urlopen
+from timing import enrich
 from bs4 import BeautifulSoup
 
-Path("work").mkdir(exist_ok=True)
+Path("work/hour24").mkdir(exist_ok=True, parents=True)
 sources = json.loads(Path("data/sources.json").read_text(encoding="utf8"))["sources"]
 for name, url in sources.items():
-    dest = Path("work") / name
+    dest = Path("work/hour24") / name
     if not dest.exists():
         with urlopen(Request(url, headers={"User-Agent":"Endurance24/1.0 educational project"}), timeout=45) as response:
             dest.write_bytes(response.read())
@@ -25,18 +26,18 @@ def cells(tr):
 raw = json.loads(Path('data/transcription.json').read_text('utf8'))
 classes = {'Hypercar':18, 'LMP2':19, 'LMGT3':25}
 wec = []
-for category, table in zip(classes, rows('work/wec')):
+for category, table in zip(classes, rows('work/hour24/wec')):
     for tr in table.select('tr')[1:]:
         pos, _, num, team, _, laps, gap, interval, best, lap = cells(tr)
         wec.append(dict(rank=int(pos), number=num[1:], team=team, laps=int(laps),
                         gap=gap, interval=interval, best=best, bestLap=int(lap), **{'class':category}))
 assert raw == wec, [(a,b) for a,b in zip(raw,wec) if a!=b]
 fia = {}
-for tr in rows('work/fia')[0].select('tr')[1:]:
+for tr in rows('work/hour24/fia')[0].select('tr')[1:]:
     c=cells(tr)
     if len(c)==15:
         fia[c[2].split()[0]]=c
-with open('work/race.CSV',encoding='utf-8-sig') as f:
+with open('work/hour24/race.CSV',encoding='utf-8-sig') as f:
     timing={r['NUMBER']:r for r in csv.DictReader(f,delimiter=';')}
 assert len(wec)==len(timing)==len(set(x['number'] for x in wec))==62
 assert all(sum(x['class']==k for x in wec)==v for k,v in classes.items())
@@ -59,6 +60,7 @@ for x in wec:
                 'status':t['STATUS'], 'overallOrder':int(t['POSITION']),
                 'overall':None if retired else int(t['POSITION']),
                 'classPosition':None if retired else x['rank'], 'fiaTable':bool(official)})
+series = enrich(out, Path('work/hour24'))
 save('public/results.json',out)
+Path('public/laps.json').write_text(json.dumps(series,separators=(',',':'))+'\n', encoding='utf8')
 print('All WEC fields matched for',len(out),'entries. Al Kamel matches:',len(timing),'FIA matches:',sum(x['fiaTable'] for x in out))
-

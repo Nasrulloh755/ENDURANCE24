@@ -4,6 +4,7 @@ const $ = (s) => document.querySelector(s);
 const categories = ["Hypercar", "LMP2", "LMGT3"];
 let cars,
   photos,
+  series,
   page = 1,
   sort = "rank",
   direction = 1,
@@ -20,8 +21,14 @@ const credit = (key) =>
     : photos[key].license) +
   "</a>";
 const lookup = (n) => cars.find((c) => c.number === n);
+const statusOf = (c) =>
+  c.status === "Retired" ? "Tidak finis" : "Terklasifikasi";
 const gap = (r) =>
-  r.gap === "-" ? "—" : /^\d+\.\d+$/.test(r.gap) ? r.gap + " s" : r.gap;
+  r.gap === "-"
+    ? "—"
+    : /^\d+\.\d+$/.test(r.gap)
+      ? r.gap.replace(".", ",") + " dtk"
+      : r.gap.replace(/ Laps?$/, " putaran");
 
 function carousel() {
   const slides = [
@@ -65,7 +72,7 @@ function carousel() {
     $("#pause").textContent = paused ? "▶" : "Ⅱ";
     $("#pause").setAttribute(
       "aria-label",
-      paused ? "Play slideshow" : "Pause slideshow",
+      paused ? "Putar tayangan" : "Jeda tayangan",
     );
     schedule();
   }
@@ -85,7 +92,7 @@ function carousel() {
     $("#photos").append(image);
     images.push(image);
     const dot = document.createElement("button");
-    dot.setAttribute("aria-label", "Show " + image.alt);
+    dot.setAttribute("aria-label", "Tampilkan " + image.alt);
     dot.onclick = () => show(i);
     $("#dots").append(dot);
     dots.push(dot);
@@ -131,21 +138,23 @@ function details(n) {
   const c = lookup(n),
     p = photos[n],
     dialog = $("dialog");
-  $("#category").textContent = "Car details　 /　 " + c.class;
+  $("#category").textContent = "Detail mobil　 /　 " + c.class;
   const img = p
     ? '<img alt="' + c.model + " #" + n + '" src="' + p.file + '">'
-    : '<p class="no-photo">No verified, licensed Le Mans photo available for #' +
+    : '<p class="no-photo">Belum ada foto berizin yang terverifikasi untuk #' +
       n +
       '. <a href="https://www.fiawec.com/en/car/2026/' +
       n +
-      '?race=4951">View the official entry ↗</a></p>';
+      '?race=4951">Lihat profil resmi ↗</a></p>';
   const stats = [
-    ["Class position", c.classPosition ? "P" + c.classPosition : "RET"],
-    ["Overall position", c.overall ? "P" + c.overall : "RET"],
-    ["Total laps", c.laps],
-    ["Gap to class winner", gap(c)],
-    ["Best lap", c.best],
-    ["Best lap number", c.bestLap],
+    ["Posisi kelas", c.classPosition ? "P" + c.classPosition : "—"],
+    ["Posisi umum", c.overall ? "P" + c.overall : "—"],
+    ["Total putaran", c.laps],
+    ["Selisih dari juara kelas", gap(c)],
+    ["Waktu terbaik", c.best],
+    ["Pada putaran ke", c.bestLap],
+    ["Pit stop", c.pits],
+    ["Status", statusOf(c)],
   ];
   $("#detail").innerHTML =
     img +
@@ -157,16 +166,29 @@ function details(n) {
     c.team +
     "　·　" +
     c.class +
-    "　·　" +
-    c.status +
     '</p><p class="drivers">' +
     c.drivers.join("　·　") +
     "</p><dl>" +
     stats
       .map(([k, v]) => "<div><dt>" + k + "</dt><dd>" + v + "</dd></div>")
       .join("") +
-    '</dl><small><a href="https://www.fiawec.com/en/race/summary/4951">FIA WEC results</a></small>' +
-    (p ? "<small>Photo · " + p.session + " · " + credit(n) + "</small>" : "") +
+    "</dl>" +
+    (c.openPit
+      ? "<small>Hitungan pit mencakup kunjungan terakhir tanpa catatan keluar.</small>"
+      : "") +
+    '<small><a href="https://www.fiawec.com/en/race/summary/4951">Hasil FIA WEC</a></small>' +
+    (p
+      ? "<small>Foto · " +
+        p.session +
+        " · " +
+        credit(n) +
+        (n === "37"
+          ? " · #37 di sebelah kiri"
+          : n === "25"
+            ? " · Sponsor berbeda dari Le Mans"
+            : "") +
+        "</small>"
+      : "") +
     '<small><a href="https://assets.lemans.org/explorer/pdf/courses/2026/24-heures-du-mans/spotter-le-mans-2026.pdf#page=' +
     (c.class === "Hypercar"
       ? +n >= 94
@@ -179,7 +201,7 @@ function details(n) {
         : +n >= 74
           ? 4
           : 3) +
-    '">Le Mans 2026 livery guide (PDF) ↗</a></small>';
+    '">Panduan corak mobil Le Mans 2026 (PDF) ↗</a></small>';
   dialog.showModal();
   dialog.scrollTop = 0;
 }
@@ -211,9 +233,9 @@ function results() {
     .map(
       (r) =>
         "<tr><td>" +
-        (r.classPosition ?? "RET") +
+        (r.classPosition ?? "—") +
         '<small class="compact-rank">' +
-        (r.overall ? "P" + r.overall + " overall" : "") +
+        (r.overall ? "P" + r.overall + " umum" : "Tidak finis") +
         "</small></td><td>#" +
         r.number +
         '</td><td data-num="#' +
@@ -222,7 +244,10 @@ function results() {
         r.number +
         " </span>" +
         r.team +
-        (scope ? "" : "<small>" + r.class + "</small>") +
+        "<small>" +
+        r.model +
+        (scope ? "" : " · " + r.class) +
+        "</small>" +
         "</td><td>" +
         r.laps +
         "</td><td>" +
@@ -231,23 +256,27 @@ function results() {
         r.best +
         "</td><td>" +
         (r.overall ?? "—") +
+        "</td><td>" +
+        r.pits +
+        "</td><td>" +
+        statusOf(r) +
         '</td><td><button class="link" data-car="' +
         r.number +
-        '" aria-label="Details for car ' +
+        '" aria-label="Detail mobil ' +
         r.number +
-        '">Details  ›</button></td></tr>',
+        '">Detail  ›</button></td></tr>',
     )
     .join("");
   $("#empty").hidden = !!filtered.length;
   $("#count").textContent = filtered.length
-    ? "Showing " +
+    ? "Menampilkan " +
       (offset + 1) +
       "–" +
       Math.min(offset + 5, filtered.length) +
-      " of " +
+      " dari " +
       filtered.length +
-      " entries"
-    : "0 entries";
+      " peserta"
+    : "0 peserta";
   document.querySelectorAll("[data-sort]").forEach((b) => {
     b.parentElement.removeAttribute("aria-sort");
     if (sort === b.dataset.sort)
@@ -272,23 +301,23 @@ function results() {
     nav.append(b);
   }
   if (last > 1) {
-    add(page - 1, "‹", "Previous page");
+    add(page - 1, "‹", "Halaman sebelumnya");
     for (let i = 1; i <= last; i++) {
       if (i === 1 || i === last || Math.abs(i - page) <= 1 || last <= 5)
-        add(i, i, "Page " + i);
+        add(i, i, "Halaman " + i);
       else if (i === 2 || i === last - 1) nav.append("…");
     }
-    add(page + 1, "›", "Next page");
+    add(page + 1, "›", "Halaman berikutnya");
   }
 }
 function filter(category) {
-  if (category) active = category;
+  active = category;
   $("#scope").value = category;
   document
     .querySelectorAll("#filters button")
-    .forEach((b) => b.setAttribute("aria-pressed", b.textContent === active));
+    .forEach((b) => b.setAttribute("aria-pressed", b.dataset.scope === active));
   page = 1;
-  renderCharts(cars, active);
+  renderCharts(cars, active, series);
   results();
 }
 async function init() {
@@ -297,12 +326,17 @@ async function init() {
     if (!response.ok) throw Error(name);
     return response.json();
   };
-  [cars, photos] = await Promise.all([
+  [cars, photos, series] = await Promise.all([
     read("results"),
     read("photos"),
+    read("laps"),
     document.fonts.load('700 16px "Inter Variable"'),
   ]);
-  if (cars.length !== 62) throw Error("Incomplete results");
+  if (
+    cars.length !== 62 ||
+    cars.some((c) => series[c.number]?.length !== c.laps)
+  )
+    throw Error("Data tidak lengkap");
   $("#winners").innerHTML = cars
     .filter((c) => c.rank === 1)
     .map((c) => {
@@ -318,28 +352,31 @@ async function init() {
         c.model +
         " #" +
         c.number +
-        ' at Le Mans 2026"><strong class="gold">' +
+        ' di Le Mans 2026"><strong class="gold">' +
         c.class +
         "　/　#" +
         c.number +
-        "</strong><h3>" +
+        '</strong><h3><button data-winner="' +
+        c.number +
+        '">' +
         c.model +
-        "</h3><p>" +
+        "</button></h3><p>" +
         c.team +
         "　•　" +
         c.laps +
-        " laps</p><small>" +
+        " putaran</p><small>" +
         credit(photoKey) +
         " · " +
-        (photoKey === "winner-33" ? "Race week" : "Test day") +
+        (photoKey === "winner-33" ? "Pekan balapan" : "Sesi uji coba") +
         "</small></article>"
       );
     })
     .join("");
-  categories.forEach((cat) => {
-    $("#scope").add(new Option(cat, cat));
+  [...categories, ""].forEach((cat) => {
+    if (cat) $("#scope").add(new Option(cat, cat));
     const button = document.createElement("button");
-    button.textContent = cat;
+    button.dataset.scope = cat;
+    button.textContent = cat || "Semua";
     button.onclick = () => filter(cat);
     $("#filters").append(button);
   });
@@ -357,12 +394,17 @@ async function init() {
     (b) =>
       (b.onclick = () => {
         const key = b.dataset.sort;
-        direction = key === sort ? -direction : key === "laps" ? -1 : 1;
+        direction =
+          key === sort ? -direction : ["laps", "pits"].includes(key) ? -1 : 1;
         sort = key;
         page = 1;
         results();
       }),
   );
+  $("#winners").onclick = (e) => {
+    const target = e.target.closest("[data-winner]");
+    if (target) details(target.dataset.winner);
+  };
   $("#entries").onclick = (e) => {
     const n = e.target.closest("button")?.dataset.car;
     if (n) details(n);
@@ -387,6 +429,6 @@ init().catch(() => {
   $("#app").hidden = true;
   $("#load").hidden = false;
   $("#load").innerHTML =
-    'Race data unavailable. <button class="link">Retry</button>';
+    'Data balapan belum tersedia. <button class="link">Coba lagi</button>';
   $("#load button").onclick = () => location.reload();
 });

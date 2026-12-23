@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0d0f10" />
     <meta
       name="description"
-      content="Explore all 62 entries, class winners and fastest laps of the 2026 24 Hours of Le Mans."
+      content="Telusuri hasil 62 peserta, jumlah pit stop dan waktu setiap putaran di 24 Hours of Le Mans 2026."
     />
-    <title>ENDURANCE/24 — Le Mans 2026 race analysis</title>
+    <title>ENDURANCE/24 — Analisis Balapan Le Mans 2026</title>
     <link rel="icon" href="/mark.svg" />
     <link
       rel="preload"
@@ -22,22 +22,23 @@
     <script type="module" src="/main.js"></script>
   </head>
   <body id="overview">
-    <a class="skip" href="#analytics">Skip to analytics</a>
+    <a class="skip" href="#analytics">Langsung ke analisis</a>
     <header>
       <a class="brand" href="#overview">ENDURANCE<span>/24</span></a>
-      <span class="edition">Le Mans 2026 &nbsp;/&nbsp; Race analysis</span>
-      <nav aria-label="Main">
-        <a href="#overview">Overview</a><a href="#analytics">Analytics</a
-        ><a href="#results">Race Results</a>
+      <span class="edition">Le Mans 2026 &nbsp;/&nbsp; Analisis Balapan</span>
+      <nav aria-label="Navigasi utama">
+        <a href="#overview">Ringkasan</a
+        ><a href="#analytics">Analisis Balapan</a
+        ><a href="#results">Hasil Balapan</a>
       </nav>
     </header>
     <main>
-      <p role="status" id="load">Loading race results…</p>
-      <noscript>Turn on JavaScript to explore the race.</noscript>
+      <p role="status" id="load">Memuat hasil balapan…</p>
+      <noscript>Aktifkan JavaScript untuk melihat data balapan.</noscript>
       <div id="app" hidden>
         <section
-          aria-label="Race photography"
-          aria-roledescription="carousel"
+          aria-label="Foto balapan"
+          aria-roledescription="galeri bergulir"
           id="carousel"
         >
           <div class="stage">
@@ -45,125 +46,194 @@
             <div class="copy">
               <strong class="gold">Circuit de la Sarthe</strong>
               <h1>24 HOURS OF<br />LE MANS</h1>
-              <p>Day. Night. Endurance.</p>
-              <p>Explore the 2026 race through official data.</p>
-              <a class="cta" href="#analytics">Explore race data &nbsp; ↘</a>
+
+              <p>Eksplorasi data resmi balapan Le Mans 2026.</p>
+              <a class="cta" href="#analytics">Lihat analisis &nbsp; ↘</a>
             </div>
             <div class="controls">
               <div id="dots"></div>
-              <button id="pause" aria-label="Pause slideshow">Ⅱ</button>
-              <button id="prev" aria-label="Previous photograph">‹</button>
-              <button id="next" aria-label="Next photograph">›</button>
+              <button id="pause" aria-label="Jeda tayangan">Ⅱ</button>
+              <button id="prev" aria-label="Foto sebelumnya">‹</button>
+              <button id="next" aria-label="Foto berikutnya">›</button>
             </div>
           </div>
           <div id="caption"></div>
         </section>
         <section class="champions">
-          <h2>Class winners</h2>
-          <p>Three categories. Three champions.</p>
+          <h2>Juara Setiap Kelas</h2>
+          <p>Peringkat pertama berdasarkan klasifikasi resmi 2026.</p>
           <div id="winners" class="grid"></div>
         </section>
         <section id="analytics">
           <div class="line">
             <div>
-              <h2>Race performance</h2>
-              <p>2026 official results　•　62 entrants　•　3 classes</p>
+              <h2>Analisis Balapan</h2>
+              <p id="context"></p>
             </div>
             <div
               id="filters"
               role="group"
-              aria-label="Filter charts and results by class"
+              aria-label="Filter kelas untuk grafik dan hasil"
             ></div>
           </div>
+          <dl id="kpis" aria-live="polite"></dl>
           <div class="grid charts">
             <article>
-              <h3>Most laps completed</h3>
-              <p></p>
-              <div class="plot">
-                <canvas
-                  id="laps"
-                  role="img"
-                  aria-label="Eight longest distances in laps"
-                ></canvas>
+              <h3 id="metricTitle">Putaran yang Diselesaikan</h3>
+              <p id="barHelp"></p>
+              <div class="tools">
+                <div
+                  id="metric"
+                  role="group"
+                  aria-label="Bandingkan berdasarkan"
+                >
+                  <button data-field="laps" aria-pressed="true">Putaran</button
+                  ><button data-field="pits" aria-pressed="false">
+                    Pit stop
+                  </button>
+                </div>
+                <button class="link" id="expand">Lihat semua</button>
               </div>
+              <div class="barFrame">
+                <div class="plot"><canvas role="img" id="laps"></canvas></div>
+              </div>
+              <p class="finding" id="barText"></p>
             </article>
             <article>
-              <h3>Fastest single lap</h3>
-              <p></p>
-              <div class="plot">
-                <canvas
-                  id="fast"
-                  role="img"
-                  aria-label="Eight fastest lap times"
-                ></canvas>
+              <h3>Perkembangan Waktu Putaran</h3>
+              <p>
+                Semakin rendah garisnya, semakin cepat putarannya. Bandingkan
+                dua mobil sekelas pada nomor putaran yang sama.
+              </p>
+              <div class="tools" id="compare">
+                <label
+                  ><i></i
+                  ><select id="first" aria-label="Mobil utama"></select
+                ></label>
+                <label
+                  ><i></i
+                  ><select id="second" aria-label="Mobil pembanding"></select
+                ></label>
+                <select id="period" aria-label="Rentang putaran"></select>
               </div>
+              <div id="compareNames"></div>
+              <div class="plot"><canvas id="trend" role="img"></canvas></div>
+              <p class="finding" id="lineText"></p>
+              <details>
+                <summary>Periksa waktu per putaran</summary>
+                <div
+                  id="lapRows"
+                  tabindex="0"
+                  role="region"
+                  aria-label="Waktu putaran terpilih"
+                ></div>
+              </details>
             </article>
             <article>
-              <h3>Speed vs distance</h3>
-              <p></p>
-              <div class="plot">
-                <canvas
-                  id="scatter"
-                  role="img"
-                  aria-label="Best lap in seconds versus total laps for each car"
-                ></canvas>
+              <h3>Status Hasil Balapan</h3>
+              <p>
+                Setiap bagian menunjukkan proporsi peserta menurut status resmi.
+                Angka di tengah adalah jumlah peserta dalam pilihan ini.
+              </p>
+              <div class="donut">
+                <div class="plot"><canvas role="img" id="status"></canvas></div>
+                <div id="legend"></div>
               </div>
+              <p class="finding" id="statusText"></p>
+            </article>
+            <article>
+              <h3>Waktu Putaran Tercepat vs Jumlah Putaran</h3>
+              <p>
+                Satu titik mewakili satu mobil. Makin ke kiri, makin cepat waktu
+                terbaiknya. Makin ke atas, makin banyak putarannya. Emas
+                menandai juara kelas.
+              </p>
+              <div class="plot"><canvas id="scatter" role="img"></canvas></div>
+              <p class="finding" id="scatterText"></p>
             </article>
           </div>
-          <div id="insight" aria-live="polite"></div>
+          <details class="guide">
+            <summary>Cara membaca waktu, selisih, dan pit stop</summary>
+            <p>
+              <b>3:25.155</b> berarti 3 menit, 25 detik, dan 155 milidetik.
+              Waktu terbaik adalah durasi satu putaran yang diakui dalam
+              klasifikasi. Kecepatan rata-rata memakai satuan km/jam.
+            </p>
+            <p>
+              <b>Selisih</b> menunjukkan jarak dari juara kelas dalam waktu atau
+              jumlah putaran. Dua mobil yang menyelesaikan jumlah putaran sama
+              bisa memiliki waktu finis berbeda.
+            </p>
+            <p>
+              <b>Pit stop</b> mengikuti kolom Pit pada dokumen final. Ada 1.842
+              kunjungan dengan waktu keluar dan 7 kunjungan terakhir tanpa waktu
+              keluar. Hitungan ini tidak menjelaskan alasan berhenti atau durasi
+              pengerjaan.
+            </p>
+            <p>
+              <b>Grafik garis</b> memakai waktu yang tercatat untuk setiap
+              mobil, termasuk putaran panjang. Nomor putaran yang sama bisa
+              terjadi pada waktu yang berbeda. Catatan mentah #83 dan #343
+              mencakup waktu yang lebih singkat daripada rekor resmi
+              masing-masing.
+            </p>
+          </details>
         </section>
         <section id="results">
           <div class="line">
             <div>
-              <h2>Race results</h2>
+              <h2>Hasil Balapan</h2>
               <p>
-                Class position and gap refer to each class. Overall covers all
-                62 cars.
+                Selisih dihitung dari juara kelas. Posisi umum mencakup semua
+                kelas.
               </p>
             </div>
             <div class="search">
-              <select id="scope" aria-label="Results class">
-                <option value="">All classes</option>
+              <select id="scope" aria-label="Kelas peserta">
+                <option value="">Semua kelas</option>
               </select>
               <input
                 id="query"
                 type="search"
-                aria-label="Search team, model, class or car number"
-                placeholder="Search race entries…"
+                aria-label="Cari tim, model, kelas, pembalap atau nomor mobil"
+                placeholder="Cari peserta…"
               />
             </div>
           </div>
           <table>
             <caption class="sr">
-              Race results. RET means retired. Sort using column headings.
+              Hasil Balapan. Klik judul kolom untuk mengurutkan hasil.
             </caption>
             <thead>
               <tr>
-                <th><button data-sort="rank">Class position</button></th>
-                <th>Car no.</th>
-                <th>Team</th>
-                <th><button data-sort="laps">Laps</button></th>
-                <th>Class gap</th>
-                <th><button data-sort="seconds">Best lap</button></th>
-                <th><button data-sort="overall">Overall</button></th>
-                <th><span class="sr">Details</span></th>
+                <th><button data-sort="rank">Posisi kelas</button></th>
+                <th>No.</th>
+                <th>Tim dan mobil</th>
+                <th><button data-sort="laps">Putaran</button></th>
+                <th>Selisih kelas</th>
+                <th><button data-sort="seconds">Waktu terbaik</button></th>
+                <th><button data-sort="overall">Umum</button></th>
+                <th><button data-sort="pits">Pit stop</button></th>
+                <th>Status</th>
+                <th><span class="sr">Detail</span></th>
               </tr>
             </thead>
             <tbody id="entries"></tbody>
           </table>
           <div id="empty" hidden>
-            No matching cars. <button id="clear">Clear filters</button>
+            Tidak ada peserta yang cocok.
+            <button id="clear">Atur ulang pencarian</button>
           </div>
           <div class="line paging">
             <span role="status" id="count"></span>
-            <nav id="pages" aria-label="Result pages"></nav>
+            <nav id="pages" aria-label="Halaman hasil"></nav>
           </div>
         </section>
       </div>
     </main>
     <footer>
       <p>
-        Race data ·
+        Sumber data ·
         <a href="https://www.fiawec.com/en/race/summary/4951">FIA WEC</a>　<a
           href="https://www.fia.com/events/world-endurance-championship/season-2026/24-hours-le-mans/race-classification"
           >FIA</a
@@ -173,18 +243,30 @@
         >
       </p>
       <p>
-        RET = retired, without a finish position. Gold marks the class winner or
-        the quickest lap in the time plot.
+        <a
+          href="https://files.alkamelcloud.com/wec/results_noticeboard/14_2026/03_24%20Hours%20of%20Le%20Mans/230_Doc%20230%20-%20FINAL%20CLASSIFICATION%20RACE.pdf"
+          >Klasifikasi final FIA (dok. 230)</a
+        >
+        ·
+        <a
+          href="https://files.alkamelcloud.com/wec/results/15_2026/03_LE%20MANS/657_FIA%20WEC/202606131600_Race/24_Hour%2024/23_Analysis_Race_Hour%2024.CSV"
+          >Waktu tiap putaran (CSV)</a
+        >
+        ·
+        <a
+          href="https://files.alkamelcloud.com/wec/results/15_2026/03_LE%20MANS/657_FIA%20WEC/202606131600_Race/24_Hour%2024/20_PitStops_Race_Hour%2024.PDF"
+          >Catatan pit stop (PDF)</a
+        >
       </p>
       <p>
-        Photography ·
-        <a href="/credits.html">Sources, credits &amp; licences</a>
+        Foto ·
+        <a href="/credits.html">Sumber, kredit, dan lisensi</a>
       </p>
     </footer>
     <dialog aria-labelledby="carTitle">
       <div class="line">
         <strong id="category" class="gold"></strong
-        ><button id="close" aria-label="Close car details">×</button>
+        ><button id="close" aria-label="Tutup detail mobil">×</button>
       </div>
       <div id="detail"></div>
     </dialog>

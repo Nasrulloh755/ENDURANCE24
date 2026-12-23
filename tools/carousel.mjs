@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 
 const url = process.env.SITE || "http://localhost:4173";
-const out = "deliverables/revision/" + (process.env.SITE ? "live" : "local");
+const out = "deliverables/dashboard/" + (process.env.SITE ? "live" : "local");
 fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({
   channel: process.env.CHANNEL || "chrome",
@@ -111,7 +111,7 @@ try {
     { timeout: 7500 },
   );
   await page.locator("#pause").click();
-  await page.locator("#filters button").last().click();
+  await page.locator("#filters button").nth(2).click();
   await page.waitForTimeout(1000);
   await page.locator("#analytics").screenshot({ path: out + "/LMGT3.png" });
   await page.locator("#filters button").nth(1).click();
